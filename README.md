@@ -29,7 +29,7 @@ Mở API ra gọi thử một model thì không khó. Phần khó đến sau: ch
 | [**Bảo mật LLM**](./docs/llm-security/) | Prompt injection trực tiếp và gián tiếp, rò rỉ dữ liệu, phân quyền cho tool và agent, tách nguồn tin cậy, kiểm soát output, threat modeling, red teaming | 11/2026 |
 | [**Guardrails**](./docs/guardrails/) | Moderation input và output, classifier open-weight, phát hiện PII cho tiếng Việt, guardrail khi stream, xử lý refusal, chọn ngưỡng | 11/2026 |
 | [**Fine-tuning**](./docs/fine-tuning/) | Khi nào nên fine-tune, SFT, DPO, LoRA và QLoRA, distillation, fine-tune qua API và open-weight, chuẩn bị dữ liệu, eval trước và sau, serving LoRA adapter | 11/2026 |
-| [**Fine-tune Decision Model**](./docs/fine-tuning-decision-models/) | Khi nào nên train thay vì sửa câu hỏi hay calibrate lại, head, LoRA và loss, nhãn, ca khó và dữ liệu tổng hợp, chia tập, thứ tự option, temperature sau khi train, đánh giá ghép cặp, các lỗi hỏng ngầm | 12/2026 |
+| [**Fine-tune Decision Model**](./docs/fine-tuning-decision-models/) | Khi nào nên train thay vì sửa câu hỏi hay calibrate lại, head, LoRA và loss, nhãn, ca khó và dữ liệu tổng hợp, chia tập, thứ tự option, temperature sau khi train, đánh giá ghép cặp, các lỗi hỏng ngầm, một lần làm thật với tiếng Việt | 12/2026 |
 | [**Self-hosting LLM**](./docs/self-hosting-llm/) | VRAM cho weights và KV cache, quantization, vLLM, SGLang, llama.cpp, chọn GPU, benchmark trên tải thật, so chi phí với API | 11/2026 |
 | [**Deploying AI Systems**](./docs/deploying-ai-systems/) | Các tầng của hệ thống AI, đo công suất bằng tải open-loop, capacity planning, GPU trên Kubernetes, graceful shutdown, autoscaling, routing cho LLM, vector database production, alert theo SLO, xử lý sự cố | 11/2026 |
 
