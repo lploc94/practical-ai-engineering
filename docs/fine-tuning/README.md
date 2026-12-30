@@ -51,6 +51,8 @@ Tài liệu liên quan: [Evaluation](../evaluation/) (eval phải có trước k
 4. **Cân nhắc fine-tune khi:** output phải theo một format hoặc giọng văn ổn định mà prompt không giữ được; prompt đã dài vì chứa nhiều ví dụ và bạn muốn bỏ chúng đi; cần một model nhỏ, rẻ, nhanh làm tốt đúng một tác vụ hẹp; hoặc phải chạy model trên hạ tầng của mình. Hai trường hợp đầu là những gì Google liệt kê: format và hành vi khó mô tả bằng prompt, prompt cho kết quả không ổn định, và bỏ ví dụ few-shot để rút ngắn context [6].
 5. **Có cách chấm đúng sai bằng code nhưng không có sẵn câu trả lời mẫu:** reinforcement fine-tuning ([§1.3](#13-sft-preference-tuning-dpo-reinforcement-fine-tuning)).
 
+Nếu tác vụ là phân loại, định tuyến hay chấm mức với tập đáp án định sẵn, và bạn cần xác suất để đặt ngưỡng, đọc [Fine-tune Decision Model](../fine-tuning-decision-models/) thay cho bài này. Dữ liệu, loss và cách đánh giá ở đó khác.
+
 ### Nền tảng fine-tune, tháng 11/2026
 
 | Nền tảng | Tình trạng | Ghi chú |

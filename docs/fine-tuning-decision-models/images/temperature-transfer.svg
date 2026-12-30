@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 470" width="860" height="470" role="img" aria-label="Dữ liệu mô phỏng: temperature 1.27 fit trên tập giống train để lại ECE 0.167 trên production, temperature 2.62 fit trên dữ liệu giống production đưa ECE về 0.004"><style>
+svg{--bg:#ffffff;--fg:#1f2328;--muted:#59636e;--slot:#d1d9e0;--tok:#f6f8fa;
+--blue:#0969da;--blue-bg:#ddf4ff;--orange:#bc4c00;--orange-bg:#fff1e5;
+--red:#cf222e;--red-bg:#ffebe9;--green:#1a7f37;--green-bg:#dafbe1}
+@media (prefers-color-scheme: dark){svg{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;
+--slot:#3d444d;--tok:#151b23;--blue:#4493f8;--blue-bg:#0c2d6b;--orange:#db6d28;--orange-bg:#3d1e00;
+--red:#f85149;--red-bg:#490202;--green:#3fb950;--green-bg:#033a16}}
+.bg{fill:var(--bg)}
+text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--fg)}
+.title{font-size:20px;font-weight:600}
+.row{font-size:15px;font-weight:600}
+.sub{font-size:12px;fill:var(--muted)}
+.cap{font-size:14px}
+.cap2{font-size:13px;fill:var(--muted)}
+.lbl{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;text-anchor:middle}
+.mid{text-anchor:middle}.end{text-anchor:end}
+.slot{fill:none;stroke:var(--slot);stroke-width:1.5;stroke-dasharray:4 4}
+.tok{fill:var(--tok);stroke:var(--slot);stroke-width:1.5}
+.blue{fill:var(--blue-bg);stroke:var(--blue);stroke-width:2}
+.orange{fill:var(--orange-bg);stroke:var(--orange);stroke-width:2}
+.red{fill:var(--red-bg);stroke:var(--red);stroke-width:2}
+.hatch{fill:url(#hatch);stroke:var(--red);stroke-width:2}
+.fblue{fill:var(--blue)}.forange{fill:var(--orange)}.fred{fill:var(--red)}.ffg{fill:var(--fg)}
+.tblue{fill:var(--blue)}.torange{fill:var(--orange)}.tred{fill:var(--red)}
+.lblue{stroke:var(--blue);stroke-width:2;fill:none}
+.lorange{stroke:var(--orange);stroke-width:2;fill:none}
+.lred{stroke:var(--red);stroke-width:2;fill:none}
+.lmuted{stroke:var(--slot);stroke-width:1.5;fill:none}
+.lfg{stroke:var(--fg);stroke-width:1.5;fill:none}
+.halo{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.grid{stroke:var(--slot);stroke-width:1;opacity:.6}
+.axis{stroke:var(--muted);stroke-width:1}
+.static-only{opacity:0}
+@media (prefers-reduced-motion: reduce){
+.a-show,.a-hide{animation:none!important}.a-show{opacity:1}.a-hide{opacity:0}.static-only{opacity:1}}
+</style><defs><marker id="ablue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="fblue" d="M0,0L10,5L0,10z"/></marker><marker id="aorange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="forange" d="M0,0L10,5L0,10z"/></marker><marker id="ared" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="fred" d="M0,0L10,5L0,10z"/></marker><marker id="afg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ffg" d="M0,0L10,5L0,10z"/></marker><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" style="fill:var(--red-bg)"/><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--red);stroke-width:2;opacity:.55"/></pattern></defs><rect class="bg" width="860" height="470" rx="12"/><text class="title" x="24" y="38">Temperature fit sai chỗ thì production vẫn quá tự tin</text><text class="cap2" x="24" y="62">Dữ liệu mô phỏng. Cả hai đường đo trên production, chỉ khác tập dùng để fit T.</text><line class="grid" x1="80" y1="404.0" x2="485.0" y2="404.0"/><text class="sub end" x="72" y="408.0">20%</text><text class="sub mid" x="80.0" y="424">20%</text><line class="grid" x1="80" y1="329.0" x2="485.0" y2="329.0"/><text class="sub end" x="72" y="333.0">40%</text><text class="sub mid" x="181.2" y="424">40%</text><line class="grid" x1="80" y1="254.0" x2="485.0" y2="254.0"/><text class="sub end" x="72" y="258.0">60%</text><text class="sub mid" x="282.5" y="424">60%</text><line class="grid" x1="80" y1="179.0" x2="485.0" y2="179.0"/><text class="sub end" x="72" y="183.0">80%</text><text class="sub mid" x="383.8" y="424">80%</text><line class="grid" x1="80" y1="104.0" x2="485.0" y2="104.0"/><text class="sub end" x="72" y="108.0">100%</text><text class="sub mid" x="485.0" y="424">100%</text><line class="lmuted dash" x1="80.0" y1="404.0" x2="485.0" y2="104.0"/><polyline class="lblue" points="162.5,344.6 208.3,308.4 256.5,270.8 307.0,237.8 357.6,199.3 407.9,162.5 453.1,129.0"/><circle class="fblue" cx="162.5" cy="344.6" r="4"/><circle class="fblue" cx="208.3" cy="308.4" r="4"/><circle class="fblue" cx="256.5" cy="270.8" r="4"/><circle class="fblue" cx="307.0" cy="237.8" r="4"/><circle class="fblue" cx="357.6" cy="199.3" r="4"/><circle class="fblue" cx="407.9" cy="162.5" r="4"/><circle class="fblue" cx="453.1" cy="129.0" r="4"/><polyline class="lorange" points="165.3,365.6 211.3,349.3 257.1,308.6 307.7,296.4 359.1,269.4 410.2,244.6 466.7,181.8"/><circle class="forange" cx="165.3" cy="365.6" r="4"/><circle class="forange" cx="211.3" cy="349.3" r="4"/><circle class="forange" cx="257.1" cy="308.6" r="4"/><circle class="forange" cx="307.7" cy="296.4" r="4"/><circle class="forange" cx="359.1" cy="269.4" r="4"/><circle class="forange" cx="410.2" cy="244.6" r="4"/><circle class="forange" cx="466.7" cy="181.8" r="4"/><text class="sub" x="80" y="92.0">Tỉ lệ đúng thật</text><text class="sub end" x="485.0" y="446">Xác suất model báo cho đáp án được chọn</text><rect class="fblue" x="540" y="138" width="14" height="14" rx="3"/><text class="row" x="562" y="150">Fit trên dữ liệu giống production</text><text class="cap" x="562" y="174">T = 2.62, ECE 0.004</text><text class="cap2" x="562" y="195">Nằm sát đường chéo</text><rect class="forange" x="540" y="238" width="14" height="14" rx="3"/><text class="row" x="562" y="250">Fit trên dữ liệu giống train</text><text class="cap" x="562" y="274">T = 1.27, ECE 0.167</text><text class="cap2" x="562" y="295">Báo cao hơn tỉ lệ đúng</text><line class="lmuted dash" x1="540" y1="346" x2="554" y2="346"/><text class="cap2" x="562" y="350">Đường chéo: báo bao nhiêu đúng bấy nhiêu</text></svg>

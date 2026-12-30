@@ -25,6 +25,7 @@ Các tài liệu trong repo được tổ chức theo từng chủ đề lớn.
 - [Bảo mật LLM](./llm-security/)
 - [Guardrails](./guardrails/)
 - [Fine-tuning](./fine-tuning/)
+- [Fine-tune Decision Model](./fine-tuning-decision-models/)
 - [Self-hosting LLM](./self-hosting-llm/)
 - [Deploying AI Systems](./deploying-ai-systems/)
 

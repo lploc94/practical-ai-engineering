@@ -19,7 +19,7 @@ Bạn có thể đọc theo thứ tự nếu mới làm quen, hoặc mở thẳn
 
 > Bản tháng 11/2026. Thuật ngữ kỹ thuật và tên field giữ nguyên tiếng Anh để tiện đối chiếu API. Đây là một hạng mục rất mới: tên model, giá và giới hạn thay đổi theo tuần. Các con số trong tài liệu ghi kèm nguồn và thời điểm; mục chưa xác minh được từ tài liệu chính thức được đánh dấu tại chỗ.
 
-Tài liệu liên quan: [Structured Output](../structured-output/) (khi cần sinh object thay vì chọn đáp án), [Tool Use](../tool-use/) (khi model cần gọi hàm có tham số tự do), [Embeddings](../embeddings/) (retrieval trước khi rerank).
+Tài liệu liên quan: [Structured Output](../structured-output/) (khi cần sinh object thay vì chọn đáp án), [Tool Use](../tool-use/) (khi model cần gọi hàm có tham số tự do), [Embeddings](../embeddings/) (retrieval trước khi rerank), [Fine-tune Decision Model](../fine-tuning-decision-models/) (train trên dữ liệu của bạn).
 
 ---
 
@@ -45,6 +45,7 @@ Tài liệu liên quan: [Structured Output](../structured-output/) (khi cần si
   - [2.7 Chạy local](#27-chạy-local)
   - [2.8 Thư viện và tích hợp](#28-thư-viện-và-tích-hợp)
   - [2.9 Benchmark](#29-benchmark)
+  - [2.10 Fine-tune](#210-fine-tune)
 - [Phần 3 — Ứng dụng và hướng dẫn](#phần-3--ứng-dụng-và-hướng-dẫn)
   - [3.0 Cách dùng phần này](#30-cách-dùng-phần-này)
   - [3.1 Phân loại và định tuyến ticket hỗ trợ](#31-phân-loại-và-định-tuyến-ticket-hỗ-trợ)
@@ -746,6 +747,18 @@ Cách đọc:
 - **Điểm chính thức:** 60% từ bộ test private đo cùng các kỹ năng như bộ public, 40% từ tác vụ private ở miền mới. Bộ public chỉ hiển thị, không tính vào điểm.
 - **Bộ public:** 37 benchmark trong năm nhóm. Mỗi benchmark được hiệu chỉnh theo mức ngẫu nhiên (0 là ngẫu nhiên, 100 là hoàn hảo). Request không trả lời được tính là sai.
 - **Version:** model card trích các bản index khác nhau. Kev ghi "Decision Index 0.2", Clef và Liquid ghi 0.2.1. So hai con số chỉ có ý nghĩa khi cùng version.
+
+## 2.10 Fine-tune
+
+Jev không cho fine-tune ([§2.2](#22-typesafe-jev)). Với OpenAI Decisions API, tài liệu chính thức không đề cập; một bài tổng hợp của bên thứ ba cập nhật 18/11/2026 ghi là chưa có, nên hãy kiểm lại trước khi quyết định. Clef có dịch vụ của Cloudflare ([§2.3](#23-cloudflare-clef)), còn các model open-weight thì bạn tự train được.
+
+Trước khi train, thử theo thứ tự: viết lại câu hỏi và criteria ([§4.2](#42-viết-câu-hỏi-và-criteria)), calibrate lại trên dữ liệu của bạn, rồi đổi sang model lớn hơn. Nếu vẫn cần train, lưu ý ba điều:
+
+- Validation cùng phân phối với train có thể tăng trong khi chất lượng trên câu hỏi khác giảm.
+- Sau mỗi lần train phải fit lại temperature và đặt lại ngưỡng.
+- Dữ liệu cần cả ca "không option nào đúng", ca thiếu bằng chứng và state dài như thật.
+
+Cách chuẩn bị dữ liệu, cấu hình, đánh giá và các lỗi hay gặp nằm ở [Fine-tune Decision Model](../fine-tuning-decision-models/).
 
 ---
 

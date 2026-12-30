@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" aria-label="Sáu việc theo thứ tự nên thử: viết lại câu hỏi, đưa phép tính ra code, thêm hoặc tách câu hỏi, calibrate lại, đổi sang base tốt hơn, và cuối cùng mới fine-tune"><style>
+svg{--bg:#ffffff;--fg:#1f2328;--muted:#59636e;--slot:#d1d9e0;--tok:#f6f8fa;
+--blue:#0969da;--blue-bg:#ddf4ff;--orange:#bc4c00;--orange-bg:#fff1e5;
+--red:#cf222e;--red-bg:#ffebe9;--green:#1a7f37;--green-bg:#dafbe1}
+@media (prefers-color-scheme: dark){svg{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;
+--slot:#3d444d;--tok:#151b23;--blue:#4493f8;--blue-bg:#0c2d6b;--orange:#db6d28;--orange-bg:#3d1e00;
+--red:#f85149;--red-bg:#490202;--green:#3fb950;--green-bg:#033a16}}
+.bg{fill:var(--bg)}
+text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--fg)}
+.title{font-size:20px;font-weight:600}
+.row{font-size:15px;font-weight:600}
+.sub{font-size:12px;fill:var(--muted)}
+.cap{font-size:14px}
+.cap2{font-size:13px;fill:var(--muted)}
+.lbl{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;text-anchor:middle}
+.mid{text-anchor:middle}.end{text-anchor:end}
+.slot{fill:none;stroke:var(--slot);stroke-width:1.5;stroke-dasharray:4 4}
+.tok{fill:var(--tok);stroke:var(--slot);stroke-width:1.5}
+.blue{fill:var(--blue-bg);stroke:var(--blue);stroke-width:2}
+.orange{fill:var(--orange-bg);stroke:var(--orange);stroke-width:2}
+.red{fill:var(--red-bg);stroke:var(--red);stroke-width:2}
+.hatch{fill:url(#hatch);stroke:var(--red);stroke-width:2}
+.fblue{fill:var(--blue)}.forange{fill:var(--orange)}.fred{fill:var(--red)}.ffg{fill:var(--fg)}
+.tblue{fill:var(--blue)}.torange{fill:var(--orange)}.tred{fill:var(--red)}
+.lblue{stroke:var(--blue);stroke-width:2;fill:none}
+.lorange{stroke:var(--orange);stroke-width:2;fill:none}
+.lred{stroke:var(--red);stroke-width:2;fill:none}
+.lmuted{stroke:var(--slot);stroke-width:1.5;fill:none}
+.lfg{stroke:var(--fg);stroke-width:1.5;fill:none}
+.halo{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.dash{stroke-dasharray:6 4}
+.grid{stroke:var(--slot);stroke-width:1;opacity:.6}
+.axis{stroke:var(--muted);stroke-width:1}
+.static-only{opacity:0}
+@media (prefers-reduced-motion: reduce){
+.a-show,.a-hide{animation:none!important}.a-show{opacity:1}.a-hide{opacity:0}.static-only{opacity:1}}
+</style><defs><marker id="ablue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="fblue" d="M0,0L10,5L0,10z"/></marker><marker id="aorange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="forange" d="M0,0L10,5L0,10z"/></marker><marker id="ared" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="fred" d="M0,0L10,5L0,10z"/></marker><marker id="afg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ffg" d="M0,0L10,5L0,10z"/></marker><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" style="fill:var(--red-bg)"/><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--red);stroke-width:2;opacity:.55"/></pattern></defs><rect class="bg" width="900" height="400" rx="12"/><text class="title" x="24" y="38">Thử gì trước khi train</text><text class="cap2" x="24" y="62">Đi từ trái sang phải, dừng ở bước đầu tiên đạt yêu cầu. Bậc thang chỉ thứ tự, không phải số đo chi phí.</text><rect class="blue" x="24" y="81" width="14" height="14" rx="3"/><text class="sub" x="44" y="92">không train</text><rect class="orange" x="145" y="81" width="14" height="14" rx="3"/><text class="sub" x="165" y="92">train</text><rect class="blue" x="24" y="262" width="136" height="56" rx="7"/><text class="cap mid" x="92.0" y="286">1. Viết lại câu hỏi</text><text class="cap mid" x="92.0" y="305">và mô tả option</text><text class="cap2 mid" x="92.0" y="344">Option dễ</text><text class="cap2 mid" x="92.0" y="362">nhầm lẫn</text><rect class="blue" x="167" y="232" width="136" height="86" rx="7"/><text class="cap mid" x="235.0" y="256">2. Đưa phép tính</text><text class="cap mid" x="235.0" y="275">ra code</text><text class="cap2 mid" x="235.0" y="344">Ngày tháng,</text><text class="cap2 mid" x="235.0" y="362">số học</text><rect class="blue" x="310" y="202" width="136" height="116" rx="7"/><text class="cap mid" x="378.0" y="226">3. Thêm hoặc</text><text class="cap mid" x="378.0" y="245">tách câu hỏi</text><text class="cap2 mid" x="378.0" y="344">Quy ước riêng</text><text class="cap2 mid" x="378.0" y="362">của công ty</text><rect class="blue" x="453" y="172" width="136" height="146" rx="7"/><text class="cap mid" x="521.0" y="205">4. Calibrate lại</text><text class="cap2 mid" x="521.0" y="344">Đáp án đúng,</text><text class="cap2 mid" x="521.0" y="362">xác suất lệch</text><rect class="blue" x="596" y="142" width="136" height="176" rx="7"/><text class="cap mid" x="664.0" y="166">5. Đổi sang</text><text class="cap mid" x="664.0" y="185">base tốt hơn</text><text class="cap2 mid" x="664.0" y="344">Model nhỏ</text><text class="cap2 mid" x="664.0" y="362">không đủ sức</text><rect class="orange" x="739" y="112" width="136" height="206" rx="7"/><text class="cap mid" x="807.0" y="145">6. Fine-tune</text><text class="cap2 mid" x="807.0" y="344">Năm bước trên</text><text class="cap2 mid" x="807.0" y="362">không đủ</text><text class="sub" x="24" y="388">Dòng dưới mỗi bậc: khi nào bước đó giúp được.</text></svg>
