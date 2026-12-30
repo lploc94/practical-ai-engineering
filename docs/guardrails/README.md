@@ -782,7 +782,7 @@ Không nguồn nào trong bài công bố kết quả đánh giá trên tiếng 
 
 Microsoft khuyên trong mọi trường hợp nên tự test để chắc nó chạy được cho ứng dụng của bạn [2]. Với tiếng Việt, đó là việc bắt buộc. Những điểm thường làm classifier sai:
 
-- **Không dấu và sai dấu.** "chet" có thể là "chết", "chét" hay "chẹt"; classifier học chủ yếu trên văn bản có dấu có thể đọc sai. Một lần đo nhỏ với decision model 4B: bắt 24/24 câu vi phạm có dấu, còn 18/24 khi bỏ dấu chính các câu đó ([Fine-tune Decision Model §2.11](../fine-tuning-decision-models/#211-một-lần-làm-thật-guardrail-cho-bot-bán-hàng-tiếng-việt)).
+- **Không dấu và sai dấu.** "chet" có thể là "chết", "chét" hay "chẹt"; classifier học chủ yếu trên văn bản có dấu có thể đọc sai. Một decision model 4B bắt được 24/24 câu vi phạm có dấu, còn 18/24 khi bỏ dấu chính các câu đó ([Fine-tune Decision Model §2.11](../fine-tuning-decision-models/#211-ví-dụ-guardrail-tiếng-việt)).
 - **Viết tắt, teencode, chữ lóng theo vùng miền.**
 - **Trộn Anh–Việt** trong cùng câu, rất phổ biến trong hội thoại công việc.
 - **Từ đồng âm và cách nói giảm.** Câu nói về cái chết có thể dùng "mất", "đi", "về với ông bà".

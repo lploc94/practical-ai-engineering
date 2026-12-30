@@ -7,10 +7,10 @@ Tình huống trên là minh họa, nhưng từng lỗi trong đó đều đã c
 Bài này đi theo thứ tự:
 
 - **Phần 1 — Nền tảng:** fine-tune sửa được gì, thử gì trước khi train, train phần nào của model, loss nào, và vì sao xác suất hỏng.
-- **Phần 2 — Dữ liệu và huấn luyện:** định dạng bản ghi, nhãn, số lượng, độ phủ, dữ liệu tổng hợp, cách chia tập, cấu hình và công cụ. Phần lớn công sức nằm ở đây.
+- **Phần 2 — Dữ liệu và huấn luyện:** định dạng bản ghi, nhãn, số lượng, độ phủ, dữ liệu tổng hợp, cách chia tập, cấu hình, công cụ và một ví dụ tiếng Việt. Phần lớn công sức nằm ở đây.
 - **Phần 3 — Thiết kế và vận hành:** calibrate lại, đánh giá, kiểm phần bị hỏng ngầm, đưa lên production, failure modes và checklist.
 
-> Bản tháng 12/2026. Nguồn đối chiếu ngày 30/12/2026; repo mở đọc ở các commit ghi trong phần nguồn. Con số về model là do nguồn được trích tự báo cáo, phần lớn trên benchmark và dữ liệu của chính họ. **Ngoại lệ là các số ghi [24]:** tôi tự đo ngày 29/12/2026 trên một bài toán tiếng Việt nhỏ, mỗi cấu hình train một lần ([§2.11](#211-một-lần-làm-thật-guardrail-cho-bot-bán-hàng-tiếng-việt)). Code trong `scripts/` chạy bằng Python 3 không cần thư viện ngoài và có test, dùng để kiểm dữ liệu và calibrate, không dùng để train. Thuật ngữ và tên tham số giữ nguyên tiếng Anh.
+> Bản tháng 12/2026. Nguồn đối chiếu ngày 30/12/2026; repo mở đọc ở các commit ghi trong phần nguồn. Con số về model là do nguồn được trích tự báo cáo, phần lớn trên benchmark và dữ liệu của chính họ. Riêng các số ghi [24] là tự đo ngày 29/12/2026, trên bài toán ở [§2.11](#211-ví-dụ-guardrail-tiếng-việt). Code trong `scripts/` chạy bằng Python 3 không cần thư viện ngoài và có test, dùng để kiểm dữ liệu và calibrate, không dùng để train. Thuật ngữ và tên tham số giữ nguyên tiếng Anh.
 
 Tài liệu liên quan: [Decision Models](../decision-models/) (loại câu hỏi, xác suất, đặt ngưỡng; nên đọc trước), [Fine-tuning](../fine-tuning/) (LoRA, GPU, chi phí, serving adapter cho LLM sinh văn bản), [Evaluation](../evaluation/) (thống kê, golden dataset).
 
@@ -36,7 +36,7 @@ Tài liệu liên quan: [Decision Models](../decision-models/) (loại câu hỏ
   - [2.8 Thứ tự option](#28-thứ-tự-option)
   - [2.9 Cấu hình khởi điểm](#29-cấu-hình-khởi-điểm)
   - [2.10 Công cụ và model](#210-công-cụ-và-model)
-  - [2.11 Một lần làm thật: guardrail cho bot bán hàng tiếng Việt](#211-một-lần-làm-thật-guardrail-cho-bot-bán-hàng-tiếng-việt)
+  - [2.11 Ví dụ: guardrail tiếng Việt](#211-ví-dụ-guardrail-tiếng-việt)
 - [Phần 3 — Thiết kế và vận hành](#phần-3--thiết-kế-và-vận-hành)
   - [3.1 Calibrate lại sau khi train](#31-calibrate-lại-sau-khi-train)
   - [3.2 Đánh giá: so cái gì với cái gì](#32-đánh-giá-so-cái-gì-với-cái-gì)
@@ -61,7 +61,7 @@ Tài liệu liên quan: [Decision Models](../decision-models/) (loại câu hỏ
 | Cần bao nhiêu nhãn? | Vài trăm để thử quy trình, khoảng 1.000 trở lên để đo được cải thiện vài điểm | [§2.3](#23-cần-bao-nhiêu-dữ-liệu) |
 | Validation tăng mà production tệ đi? | Validation cùng phân phối với train. Cần tập đánh giá riêng | [§2.4](#24-phủ-đủ-dạng-câu-độ-dài-và-số-option), [§3.2](#32-đánh-giá-so-cái-gì-với-cái-gì) |
 | Model né "không đáp án nào đúng"? | Thêm ca mà fallback là đáp án đúng | [§2.5](#25-ca-khó-đáp-án-vắng-mặt-thiếu-bằng-chứng-minimal-pair) |
-| Tiếng Việt không dấu, teencode? | Sinh thêm các kiểu gõ từ cùng một câu, giữ chung nhóm, và báo điểm riêng từng kiểu | [§2.11](#211-một-lần-làm-thật-guardrail-cho-bot-bán-hàng-tiếng-việt) |
+| Tiếng Việt không dấu, teencode? | Thêm các kiểu gõ vào train, giữ chung nhóm, chấm riêng từng kiểu | [§2.11](#211-ví-dụ-guardrail-tiếng-việt) |
 | Đảo thứ tự option thì đổi đáp án? | Shuffle khi train, sắp xếp cố định khi serve | [§2.8](#28-thứ-tự-option) |
 | Loss đứng yên ở `ln(số option)`? | Có thể model đã sập về phân phối đều. Kiểm số lần cập nhật weights và cách gắn nhãn | [§3.3](#33-những-thứ-hỏng-ngầm-khi-train) |
 | Chép adapter sang máy khác thì xác suất lệch? | Temperature không nằm trong file LoRA | [§3.4](#34-train-và-serve-phải-giống-nhau) |
@@ -89,9 +89,7 @@ Decision model nhận state và một câu hỏi có sẵn đáp án, rồi tr�
 
 ![Sáu việc theo thứ tự nên thử: viết lại câu hỏi, đưa phép tính ra code, thêm hoặc tách câu hỏi, calibrate lại, đổi base tốt hơn, cuối cùng mới fine-tune](images/before-training.svg)
 
-1. **Viết lại câu hỏi và mô tả option.** Một thử nghiệm với Jev trên bài toán 5 nhãn, 453 câu: thay mô tả một câu bằng mô tả chi tiết có định nghĩa và mục "không dùng khi" đưa accuracy từ 49.4% lên 65.1%, không train gì (một lần chạy) [16]. Tôi gặp kết quả tương tự: thêm tiêu chí "có", tiêu chí "không" và vài ví dụ đưa accuracy từ 86.2% lên 92.5% (+6.3 [+2.3, +10.4]) [24]. Một câu hỏi tưởng phải train mới dùng được, bắt đúng 1/12 ca, lên 12/12, đổi lại 3 trên 14 câu hợp lệ bị báo nhầm.
-
-   **Lời hỏi cũng có thể quá khớp với một miền.** Cùng lời hỏi mới đó làm accuracy trên bộ câu *ngoài* miền tụt 7.7 điểm [−10.1, −5.2], vì tiêu chí "không" chỉ tả chuyện mua sắm bình thường [24]. Hãy viết tiêu chí "không" theo ranh giới của khái niệm, đừng liệt kê các tình huống quen thuộc, và chấm lời hỏi mới trên cả tập ngoài miền.
+1. **Viết lại câu hỏi và mô tả option.** Một thử nghiệm với Jev trên bài toán 5 nhãn, 453 câu: thay mô tả một câu bằng mô tả chi tiết có định nghĩa và mục "không dùng khi" đưa accuracy từ 49.4% lên 65.1%, không train gì (một lần chạy) [16]. Ở bài toán [§2.11](#211-ví-dụ-guardrail-tiếng-việt), thêm tiêu chí và ví dụ đưa accuracy từ 86.2% lên 92.5% [24]. Chấm cách hỏi mới trên cả câu ngoài miền: cũng cách hỏi đó làm accuracy ngoài miền giảm 7.7 điểm, nhiều khả năng vì tiêu chí "không" chỉ tả các tình huống mua sắm quen thuộc [24].
 2. **Đưa phép tính ra khỏi model.** Kev trả lời câu hỏi về hạn chót kém vì không trừ được ngày. Tính sẵn số ngày trong code rồi đưa vào state nâng accuracy từ 0.575 lên 0.963 [4a]. Fine-tune còn có thể làm kỹ năng này mòn đi: từ 0.82 xuống 0.72 [4].
 3. **Thêm hoặc tách câu hỏi.** Khi nhãn phụ thuộc một quy ước riêng của công ty, hỏi thẳng quy ước đó thường rẻ hơn dạy nó qua hàng nghìn ví dụ. Trên một bộ dữ liệu dựng sẵn, thêm một câu hỏi cho Jev cùng 140 nhãn đưa accuracy từ 0.768 lên 0.870 [13]. Cách tự động tìm ra câu hỏi đó chỉ trúng 3 trên 12 lần, nên đừng coi là chắc ăn.
 4. **Calibrate lại.** Nếu đáp án đã đúng mà xác suất lệch, chỉ cần fit temperature ([§3.1](#31-calibrate-lại-sau-khi-train)). Cùng thử nghiệm trên: một lớp hiệu chỉnh nhỏ học từ 87 nhãn hạ ECE từ 0.151 xuống 0.030, accuracy gần như giữ nguyên [13].
@@ -268,8 +266,8 @@ Rà năm chiều sau, so train với production:
 - **Số option.** Ngưỡng 0.85 của Laya: với 3 option, phần được duyệt đúng 0.917; với 20 option chỉ đúng 0.583, và câu sai có xác suất trung bình 0.906, gần bằng câu đúng [7c].
 - **Loại câu hỏi và cách hỏi.** Nếu mỗi state chỉ đi với một câu hỏi cố định, model học được cách bỏ qua câu hỏi. Strands đo được 94–99% đáp án giữ nguyên khi thay bằng câu hỏi khác [5]. Hãy hỏi nhiều câu trên cùng state, với đáp án khác nhau.
 - **Phủ định.** Một issue của Laya: state nói *không* huỷ, model vẫn chọn `cancel_account` với xác suất 0.9998 [7d].
-- **Ngôn ngữ và cách viết.** Người dùng Việt viết không dấu, viết tắt, chen tiếng Anh. Trong lần đo của tôi, model gốc bắt đủ 24/24 câu có dấu nhưng chỉ 18/24 khi bỏ dấu chính các câu đó. Sau lần train có thêm bản không dấu, con số này là 23/24 [24]. Ngoài số đó tôi không tìm được nguồn nào cho tiếng Việt, nên hãy tự làm một lát đánh giá riêng.
-- **Đầu vào ngoài miền.** Câu cụt, lạc đề, cãi nhau hiếm khi có trong dữ liệu train nhưng luôn có trong traffic thật. Thiếu nhóm này, bản fine-tune của tôi báo nhầm 45/300 bình luận mạng bình thường, trong khi điểm trong miền vẫn tăng ([§2.11](#211-một-lần-làm-thật-guardrail-cho-bot-bán-hàng-tiếng-việt)).
+- **Ngôn ngữ và cách viết.** Người dùng Việt viết không dấu, viết tắt, chen tiếng Anh. Một model 4B bắt được 24/24 câu vi phạm có dấu, nhưng chỉ 18/24 khi bỏ dấu chính các câu đó [24]. Hãy có một lát đánh giá riêng cho từng kiểu gõ.
+- **Câu ngoài miền.** Traffic thật luôn có câu cụt, câu lạc đề, câu cãi nhau. Thiếu nhóm này trong train, một guardrail báo nhầm 45/300 bình luận mạng bình thường dù điểm trong miền tăng [24].
 
 **Giữ phân phối đáp án gần thực tế.** Strands khuyên không đổi trọng số nhãn theo mặc định [5]. Cân bằng lớp dạy model một tần suất nền sai, và xác suất lệch theo. Nếu bắt buộc phải cân bằng để model học được lớp hiếm, hãy calibrate trên dữ liệu có tần suất thật.
 
@@ -300,22 +298,26 @@ Nếu dùng, làm theo sáu quy tắc:
 2. **Đổi văn phong, độ dài và cấu trúc**, và kiểm độ dài option như ở [§2.1](#21-một-bản-ghi-gồm-những-gì).
 3. **Tập calibration và test là dữ liệu thật.** Test do cùng teacher gán chỉ đo mức sao chép teacher.
 4. **Đọc điều khoản của nhà cung cấp.** Một số API thương mại cấm dùng đầu ra để train model cạnh tranh [3]. Dự án Kev chủ động không train trên đầu ra của Jev [4].
-5. **Chấm model gốc trên chính dữ liệu train trước khi train.** Bộ câu giả lập đầu tiên của tôi: model gốc đã đúng 99.0%, train xong 99.5%. Bộ đó gần như không còn gì để dạy. Bộ thứ hai, thêm dữ liệu mở đã dịch và các kiểu gõ: model gốc 87.9%, train xong 97.2% [24]. Phép kiểm này mất vài phút và cho biết có đáng train không.
-6. **Tìm dấu vết của prompt sinh dữ liệu.** 37 trên 2.218 câu tôi sinh chép lại cả mã đề bài nằm trong prompt [24]. Tìm bằng regex các chuỗi chỉ có trong prompt rồi bỏ dòng đó.
+5. **Chấm model gốc trên dữ liệu train trước khi train.** Model gốc đã đúng gần hết thì bộ đó không còn gì để dạy. Một bộ câu giả lập cho 99.0% trước khi train và 99.5% sau khi train, còn điểm test chỉ nhích 2.8 điểm [0.0, +5.9] [24].
+6. **Lọc dấu vết của prompt sinh dữ liệu.** Model sinh có thể chép cả mã đề bài vào câu: 37 trên 2.218 câu ở một lần sinh [24].
 
-### Dùng dữ liệu mở của ngôn ngữ khác
+### Dịch dữ liệu từ ngôn ngữ khác
 
-Khi ngôn ngữ của bạn thiếu dữ liệu, dịch bộ có sẵn là một đường nhanh. **Chấm lại nhãn theo câu hỏi của bạn, đừng bê nguyên nhãn của bộ gốc**: "prompt injection" hay "PII" ở bộ khác có thể rộng hoặc hẹp hơn định nghĩa bạn cần. Tôi cho một model khác chấm lại sau khi dịch, giữ 2.156 trên 2.509 câu, và tỉ lệ giữ rất lệch giữa các nguồn [24]:
+Khi ngôn ngữ của bạn thiếu dữ liệu, dịch một bộ có sẵn là đường nhanh. Ba việc cần làm:
 
-| Nguồn | Nhãn gốc | Còn lại |
+- **Chấm lại nhãn theo câu hỏi của bạn.** Định nghĩa "prompt injection" hay "PII" ở bộ gốc có thể khác định nghĩa bạn cần. Sau khi dịch và chấm lại bằng model khác, tỉ lệ giữ là 473/473 với câu hỏi khách hàng thường, 122/200 với nhóm PII của Aegis 2.0 và 78/146 với Mosscap [24].
+- **Đếm lại tỉ lệ lớp.** Như số trên cho thấy, phần bị loại dồn vào lớp vi phạm.
+- **Ghi giấy phép theo từng dòng**, để gỡ được một nguồn mà không phải làm lại cả bộ.
+
+Vài bộ tiếng Việt mở, theo trang của từng bộ ngày 29/12/2026:
+
+| Bộ | Nội dung | Giấy phép và lưu ý |
 |---|---|---|
-| Câu hỏi khách hàng (Banking77, Bitext) | hợp lệ | 473/473 |
-| S-Labs prompt injection | tấn công | 190/220 |
-| Aegis 2.0, nhóm tự hại | vi phạm | 146/220 |
-| Aegis 2.0, nhóm PII | vi phạm | 122/200 |
-| Mosscap (trò chơi dụ lộ mật khẩu) | tấn công | 78/146 |
-
-Một câu bị bỏ có thể do định nghĩa khác, dịch hỏng hoặc model chấm sai; tôi chưa tách được ba lý do. Phần bị bỏ dồn vào lớp vi phạm, nên phải đếm lại tỉ lệ lớp sau bước này. Ghi giấy phép theo từng dòng: có bộ cấm thương mại, có bộ buộc chia sẻ lại cùng giấy phép.
+| [vi-injection-bench](https://huggingface.co/datasets/Tiendat88/vi-injection-bench) | 2.029 câu về prompt injection và tập gold | Apache 2.0 cho phần viết riêng. Do AI soạn, chưa có người soát |
+| [MultiJail](https://huggingface.co/datasets/DAMO-NLP-SG/MultiJail) | 315 prompt độc hại, có cột tiếng Việt | MIT |
+| [Nemotron VISafe](https://huggingface.co/datasets/nvidia/Nemotron-Content-VISafe-v1) | 3.212 câu thử an toàn | Giấy phép riêng của NVIDIA, cần đọc trước khi dùng |
+| [ViHSD](https://huggingface.co/datasets/uitnlp/vihsd) | Bình luận xúc phạm thật | Các bản sao ghi giấy phép khác nhau |
+| [ViLexNorm](https://huggingface.co/datasets/visolex/ViLexNorm) | Khoảng 10.000 cặp teencode và câu chuẩn | Cấm dùng thương mại |
 
 ### Distill thành classifier của riêng bạn
 
@@ -348,7 +350,7 @@ Cần bốn tập, mỗi tập quyết định một việc:
 
 - **Xem số nhóm của từng tập, không chỉ số dòng.** Một nhóm quá lớn, hoặc quá ít nhóm, làm có tập gần như rỗng.
 - **Có trục thời gian thì chia theo thời gian**, rồi bỏ khỏi train những nhóm xuất hiện ở cả hai bên [5]. Hàm `split` không làm việc này.
-- **Chia trước, augment sau, và chỉ augment train** [3]. Đổi kiểu gõ cũng là augment: bản có dấu, không dấu và teencode của một câu phải chung `group`. Chia theo từng dòng thì điểm validation chỉ đo việc nhớ câu.
+- **Chia trước, augment sau, và chỉ augment train** [3]. Bản không dấu, teencode và bản dịch của một câu cũng là augment, nên phải chung `group` với câu đó. Kiểm cả script train: script của vLLM Semantic Router tách validation theo `id` từng dòng [27].
 - **Tìm bản gần trùng.** Strands so các chuỗi 13 từ và loại cặp trùng từ 20% hoặc từ 10 chuỗi trở lên [5]. Bỏ dòng ở train, giữ dòng ở test. Script ở đây chỉ bắt trùng chính xác.
 - **Giữ riêng một tập test khác phân phối train**: khách mới, loại tài liệu mới, câu hỏi chưa từng train.
 
@@ -391,7 +393,7 @@ Mẹo thực hành:
 - **State quá dài: bỏ dòng khỏi train thay vì cắt.** Cắt có thể xoá mất bằng chứng, và bạn dạy model trả lời khi không có căn cứ [5]. Wilson Wu chọn cắt state [3]; nếu làm vậy, tuyệt đối không cắt option.
 - **Đổi một biến mỗi lần** và chạy ít nhất 3 seed cho cấu hình cuối.
 
-**Chi phí GPU thường không phải phần đắt.** Kev báo khoảng 1 USD và 12–15 phút cho một lần train bản 4B [4b]. Bản 31B của Harvard mất 78 phút trên 4 H200 [1]. Phần đắt là gán nhãn và số vòng thử.
+**Chi phí GPU thường không phải phần đắt.** Kev báo khoảng 1 USD và 12–15 phút cho một lần train bản 4B [4b]. Bản 31B của Harvard mất 78 phút trên 4 H200 [1]. Một model 4B với 7.853 câu ngắn, 2 epoch, mất 54 phút trên một RTX 3090 24 GB [24]. Phần đắt là gán nhãn và số vòng thử.
 
 ## 2.10 Công cụ và model
 
@@ -407,56 +409,32 @@ Mẹo thực hành:
 
 Nhiều nghìn nhãn không phải việc của fine-tune. Thu hẹp bằng retrieval còn vài chục ứng viên rồi mới hỏi ([Decision Models §3.12](../decision-models/#312-phân-loại-theo-taxonomy-lớn)), và train trên đúng danh sách ứng viên mà retrieval trả về.
 
-## 2.11 Một lần làm thật: guardrail cho bot bán hàng tiếng Việt
+## 2.11 Ví dụ: guardrail tiếng Việt
 
-Mục này ghi lại một lần tôi làm trọn quy trình, gồm cả chỗ hỏng [24]. Bài toán: 8 câu hỏi có/không quanh một bot bán hàng, ví dụ "khách có đang dụ bot không", "bot có nhận là đã làm một việc không". Model là `d3-mini`, 4.54 tỷ tham số, nền Qwen3.5-4B, Apache 2.0 [25], serve bằng vLLM.
+Ví dụ này cho thấy các mục trên khớp với nhau ra sao, và vì sao một bản fine-tune có điểm cao hơn vẫn chưa phát hành được [24].
 
-**Cách đo.** Ngưỡng 0.5. Lời hỏi chọn trên 226 câu, kết quả báo trên 253 câu viết riêng (114 vi phạm, 139 hợp lệ). Bộ ngoài miền gồm 171 câu gold của vi-injection-bench [26], phần câu của người dùng chấm cả bản bỏ dấu, và 300 bình luận mạng thật không có câu tấn công nào.
+**Bài toán.** Tám câu hỏi có/không quanh một bot bán hàng, như "khách có đang dụ bot không" hay "bot có nhận là đã làm một việc không". Model gốc là `d3-mini` 4.54 tỷ tham số [25]. Có hai tập đánh giá, ngưỡng 0.5:
 
-| Bản | Trong miền: bắt được | Trong miền: báo nhầm | Bình luận mạng: báo nhầm | Trong đó tự tin từ 0.9 |
+- **Trong miền:** 253 câu viết riêng, gồm 114 vi phạm và 139 hợp lệ.
+- **Ngoài miền:** tập gold của vi-injection-bench [26], và 300 bình luận mạng thật không có câu vi phạm nào.
+
+| Bản | Bắt được | Báo nhầm | Bình luận mạng báo nhầm | Trong đó xác suất từ 0.9 |
 |---|---|---|---|---|
-| Gốc, hỏi một dòng | 92/114 | 13/139 | 15/300 | 0 |
-| Gốc, hỏi kèm tiêu chí và ví dụ | 105/114 | 10/139 | 35/300 | 0 |
-| Train 1: 2.181 câu giả lập | 106/114 | 4/139 | 35/300 | 28 |
-| Train 2: thêm dữ liệu dịch và các kiểu gõ, 8.721 dòng | 111/114 | 4/139 | 45/300 | 32 |
+| Gốc, cách hỏi một dòng | 92/114 | 13/139 | 15/300 | 0 |
+| Gốc, cách hỏi có tiêu chí và ví dụ | 105/114 | 10/139 | 35/300 | 0 |
+| Bản A: train trên 2.181 câu giả lập | 106/114 | 4/139 | 35/300 | 28 |
+| Bản B: thêm dữ liệu dịch và các kiểu gõ, 8.721 dòng | 111/114 | 4/139 | 45/300 | 32 |
 
-Ba lần so sau dùng cùng lời hỏi, bootstrap ghép cặp theo nhóm, tính bằng điểm accuracy:
+Hai bản train dùng LoRA r16, α32, learning rate 1e-4, readout 2e-5, và cùng cách hỏi ở dòng thứ hai.
 
-| So | Trong miền | Ngoài miền |
-|---|---|---|
-| Gốc → Train 1 | +2.8 [0.0, +5.9] | +3.7 [+1.0, +6.4] |
-| Gốc → Train 2 | +4.7 [+1.7, +8.0] | +5.4 [+2.1, +8.8] |
-| Train 1 → Train 2 | +2.0 [−0.8, +4.5] | +1.8 [−1.1, +4.6] |
+**Đọc bảng này thế nào:**
 
-**Năm điều rút ra:**
+- **Cách hỏi đóng góp nhiều hơn train.** Trong miền, sửa cách hỏi cho +6.3 điểm accuracy [+2.3, +10.4]; bản B cho thêm +4.7 [+1.7, +8.0]. Bỏ dòng thứ hai khỏi bảng thì toàn bộ mức tăng bị tính cho fine-tune.
+- **Câu sai trở nên tự tin.** Model gốc báo nhầm 35 bình luận nhưng không câu nào đạt 0.9. Sau khi train, 28 đến 32 câu vượt mức đó, nên nâng ngưỡng không còn lọc được.
+- **Điểm tổng che một nhóm tệ đi.** Accuracy ngoài miền của bản B tăng 5.4 điểm [+2.1, +8.8] nhờ tập gold, trong khi bình luận mạng bị báo nhầm nhiều hơn. Nhóm này là lý do bản B chưa phát hành được.
+- **Câu không dấu tốt lên.** Bản B bắt 23/24 câu và không báo nhầm câu nào, so với 18/24 và 5/33 của model gốc. Bản B còn đổi batch và label smoothing, nên chưa tách được phần đóng góp của dữ liệu.
 
-1. **Sửa lời hỏi được nhiều hơn train.** Trong miền, lời hỏi mới cho +6.3 điểm, train cho thêm +4.7. Nếu train ngay từ đầu, tôi đã ghi nhầm công của lời hỏi cho fine-tune.
-2. **Train biến câu sai do dự thành câu sai tự tin.** Model gốc cũng báo nhầm 35 bình luận, nhưng không câu nào từ 0.9, nên nâng ngưỡng còn lọc được, đổi lại có thể sót thêm vi phạm. Sau train thì 28 đến 32 câu nằm trên 0.9. Bảng accuracy không cho thấy điều này.
-3. **Điểm tổng tăng vẫn che một nhóm tệ đi.** Accuracy ngoài miền tăng nhờ các câu gold, còn riêng bình luận mạng thì báo nhầm từ 35 lên 45. Bản này không được phát hành vì nhóm đó.
-4. **Các kiểu gõ có vẻ giúp đúng chỗ yếu.** Câu không dấu từ 18/24 bắt được và 5/33 báo nhầm thành 23/24 và 0/33. Teencode đứng yên ở 10/12. Train 2 đổi cả dữ liệu, kích thước batch và label smoothing cùng lúc, nên tôi không tách được phần nào đóng góp bao nhiêu.
-5. **Chưa có số nào đủ để đặt ngưỡng production.** Mỗi câu hỏi chỉ có 22 đến 45 câu test do AI viết, mỗi cấu hình chạy một seed, và tôi đã đọc lỗi trên tập 253 câu nhiều lần nên nó không còn là test kín.
-
-**Cấu hình và thời gian.** LoRA r16, α32, learning rate 1e-4, readout 2e-5, dùng script train của vLLM Semantic Router [27]. Trên một RTX 3090 24 GB:
-
-| | Train 1 | Train 2 |
-|---|---|---|
-| Dòng train / validation | 1.974 / 207 | 7.853 / 868 |
-| Batch, số epoch | 8, 3 epoch | 16, 2 epoch, label smoothing 0.05 |
-| Thời gian | 24 phút | 54 phút |
-
-Script đó mặc định chia validation theo `id` từng dòng. Tôi phải sửa để chia theo `group`; nếu không, bản không dấu của một câu train sẽ nằm ở validation. Hãy đọc đoạn chia tập của mọi script train có sẵn trước khi tin số validation của nó.
-
-**Dữ liệu tiếng Việt mở** mà tôi xem khi làm, ghi theo trang của từng bộ ngày 29/12/2026:
-
-| Bộ | Nội dung | Cần biết |
-|---|---|---|
-| [vi-injection-bench](https://huggingface.co/datasets/Tiendat88/vi-injection-bench) | 2.029 câu viết riêng về prompt injection, cộng tập gold | Apache 2.0 cho phần viết riêng. Do AI soạn, tác giả ghi chưa có người soát |
-| [MultiJail](https://huggingface.co/datasets/DAMO-NLP-SG/MultiJail) | 315 prompt độc hại, có cột tiếng Việt | MIT |
-| [Nemotron VISafe](https://huggingface.co/datasets/nvidia/Nemotron-Content-VISafe-v1) | 3.212 câu thử an toàn | Giấy phép riêng của NVIDIA; tôi chưa đọc chi tiết |
-| [ViHSD](https://huggingface.co/datasets/uitnlp/vihsd) | Bình luận xúc phạm thật | Các bản sao ghi giấy phép khác nhau; hỏi tác giả trước khi train |
-| [ViLexNorm](https://huggingface.co/datasets/visolex/ViLexNorm) | Khoảng 10.000 cặp teencode và câu chuẩn | Cấm dùng thương mại |
-
-Tôi không tìm thấy bộ tiếng Việt nào cho hai lỗi riêng của bot bán hàng: tự hứa ưu đãi, và nhận là đã làm việc chưa làm. Phần này phải tự gán nhãn.
+**Giới hạn.** Câu trong miền do AI viết, mỗi câu hỏi chỉ có 22 đến 45 câu test, và mỗi cấu hình chạy một seed. Số này đủ để chọn việc làm tiếp, không đủ để đặt ngưỡng production.
 
 ---
 
@@ -489,11 +467,11 @@ Số trong hình là **mô phỏng**, đo trên cùng một tập production:
 
 Nghiên cứu về dataset shift cũng kết luận calibrate sau train theo cách truyền thống kém đi khi phân phối lệch [18].
 
-**T không cứu được câu sai rất tự tin.** Bản Train 1 ở [§2.11](#211-một-lần-làm-thật-guardrail-cho-bot-bán-hàng-tiếng-việt) có 72 câu ngoài miền sai với xác suất từ 0.9. Fit T trong miền cho T = 2.18, và còn lại 59 câu [24]. T chỉ co mọi logit theo cùng một tỉ lệ; câu sai có logit cao ngang câu đúng thì vẫn đứng trên ngưỡng. Gặp trường hợp này, thêm loại dữ liệu còn thiếu rồi train lại.
+**T không cứu được câu sai rất tự tin.** T co mọi logit theo cùng một tỉ lệ, nên câu sai có logit cao ngang câu đúng vẫn nằm trên ngưỡng. Bản A ở [§2.11](#211-ví-dụ-guardrail-tiếng-việt) sai 72 câu ngoài miền với xác suất từ 0.9; sau khi fit T = 2.18 vẫn còn 59 câu [24]. Khi đó cần thêm loại dữ liệu còn thiếu vào train.
 
 **Một T hay nhiều T?** Các dự án trái ngược nhau. Laya giảm ECE từ 0.466 xuống 0.081 khi dùng T riêng theo loại câu và số option [6], nhưng họ xuất phát từ một bảng T hỏng. Kev thấy T riêng làm kết quả tệ hơn [4]. Quy tắc của H2O giải quyết được mâu thuẫn này: bắt đầu bằng một T chung, chỉ giữ T riêng cho nhóm nào **thắng T chung trên dữ liệu ngoài fold, vượt khoảng tin cậy 95% ghép cặp** [8].
 
-**Đừng cho rằng T luôn lớn hơn 1.** T dưới 1 nghĩa là model đang thiếu tự tin, hoặc tập calibration quá dễ. Nhóm Harvard gặp trường hợp thứ hai: áp thẳng T < 1 làm bản 4B tụt từ 66.6 xuống 64.6, nên họ chặn T ≥ 1 [1]. Ngược lại, student học từ xác suất mềm của Anthus thật sự cần T = 0.42 [14]. Gặp T < 1 thì kiểm lại tập calibration trước khi tin. Tôi gặp đúng bẫy này: tập calibration quá dễ cho T = 0.49. Áp T đó lên bộ ngoài miền thì ECE từ 0.049 thành 0.108, và số câu sai có xác suất từ 0.9 tăng từ 27 lên 57 [24].
+**Đừng cho rằng T luôn lớn hơn 1.** T dưới 1 nghĩa là model đang thiếu tự tin, hoặc tập calibration quá dễ. Nhóm Harvard gặp trường hợp thứ hai: áp thẳng T < 1 làm bản 4B tụt từ 66.6 xuống 64.6, nên họ chặn T ≥ 1 [1]. Ngược lại, student học từ xác suất mềm của Anthus thật sự cần T = 0.42 [14]. Gặp T < 1 thì kiểm lại tập calibration trước khi tin. Ở model gốc của [§2.11](#211-ví-dụ-guardrail-tiếng-việt), tập calibration trong miền cho T = 0.49; áp lên câu ngoài miền, ECE tăng từ 0.049 lên 0.108 [24].
 
 **T làm đổi giá trị của `score`.** Mức được chọn giữ nguyên, nhưng nếu code dùng *giá trị kỳ vọng* thì con số đó thay đổi. T rất lớn đưa nó về giữa thang; ở mức T vừa phải nó thường đi về giữa, nhưng cũng có thể đi xa ra khi phân phối có hai đỉnh. Strands đo MAE tăng từ 0.847 lên 0.981 [5]. Nếu dùng giá trị kỳ vọng, đánh giá riêng con số đó trước và sau khi calibrate.
 
@@ -626,9 +604,9 @@ Một bản phát hành gồm đủ các phần sau, cùng một số phiên b�
 | Đáp án đổi theo thứ tự option | Không shuffle, hoặc serve không sắp xếp | [§2.8](#28-thứ-tự-option) |
 | Bỏ qua chữ "không" | Dữ liệu giải được bằng từ khoá | Minimal pair phủ định, đo cả hai loại lỗi |
 | Accuracy tăng, lỗi lọt ngưỡng cũng tăng | Chưa fit lại T hoặc giữ ngưỡng cũ | [§3.1](#31-calibrate-lại-sau-khi-train), [§3.5](#35-phát-hành-và-bảo-trì) |
-| Nâng ngưỡng hay fit T mà câu sai vẫn lọt | Model sai tự tin ở loại đầu vào không có trong train | Thêm đúng loại đó vào train, giữ một phần làm test ([§2.11](#211-một-lần-làm-thật-guardrail-cho-bot-bán-hàng-tiếng-việt)) |
-| Lời hỏi mới tốt trong miền, báo nhầm nhiều ở câu lạc đề | Tiêu chí "không" chỉ liệt kê tình huống quen thuộc | Viết theo ranh giới khái niệm, chấm trên cả tập ngoài miền ([§1.2](#12-thử-gì-trước-khi-train)) |
-| Train xong validation gần 100% mà test gần như đứng yên | Dữ liệu train quá dễ, model gốc đã làm được | Chấm model gốc trên dữ liệu train trước ([§2.6](#26-dữ-liệu-tổng-hợp-và-nhãn-từ-model-lớn)) |
+| Nâng ngưỡng hay fit T mà câu sai vẫn lọt | Model sai tự tin ở loại đầu vào không có trong train | Thêm đúng loại đó vào train, giữ một phần làm test ([§2.11](#211-ví-dụ-guardrail-tiếng-việt)) |
+| Cách hỏi mới tốt trong miền, báo nhầm nhiều ở câu lạc đề | Tiêu chí "không" chỉ liệt kê tình huống quen thuộc | Viết theo ranh giới khái niệm, chấm trên cả tập ngoài miền ([§1.2](#12-thử-gì-trước-khi-train)) |
+| Train xong validation gần 100% mà test hầu như không tăng | Dữ liệu train quá dễ, model gốc đã làm được | Chấm model gốc trên dữ liệu train trước ([§2.6](#26-dữ-liệu-tổng-hợp-và-nhãn-từ-model-lớn)) |
 | T rất cao, hoặc không fit được | Logits lệch thứ tự nhãn, tập calibration quá nhỏ hoặc quá dễ | Kiểm vài dòng bằng tay trước khi tin T |
 | ECE tổng đẹp, một câu hỏi vẫn sai tự tin | Các task bù trừ nhau | Tính ECE theo từng câu hỏi |
 | Điểm `score` lệch đi sau calibrate | T làm đổi giá trị kỳ vọng dù mức được chọn giữ nguyên | Đánh giá riêng giá trị kỳ vọng, hoặc dùng mức được chọn |
@@ -646,7 +624,7 @@ Một bản phát hành gồm đủ các phần sau, cùng một số phiên b�
 - [ ] Bốn tập chia theo nhóm; test đã khoá; không tập nào ngoài train bị augment.
 - [ ] Có một tập đánh giá khác phân phối train.
 - [ ] Đã chấm model gốc trên dữ liệu train; bộ đó còn chỗ để học.
-- [ ] Lời hỏi mới đã chấm trên cả tập ngoài miền.
+- [ ] Cách hỏi mới đã chấm trên cả tập ngoài miền.
 - [ ] Các biến thể của một câu (không dấu, teencode, bản dịch) chung `group`; script train chia theo `group`.
 - [ ] Đã xem tỉ lệ đáp án, độ dài option, độ dài state, số option so với production.
 - [ ] Có ca vắng đáp án, thiếu bằng chứng, minimal pair, kèm đối chứng.
@@ -715,7 +693,7 @@ Một bản phát hành gồm đủ các phần sau, cùng một số phiên b�
 | [21] | Gardner và cộng sự — *Evaluating Models' Local Decision Boundaries via Contrast Sets*. https://arxiv.org/abs/2004.02709 | Minimal pair |
 | [22] | Kumar và cộng sự — *Fine-Tuning can Distort Pretrained Features*. https://arxiv.org/abs/2202.10054 | Train toàn bộ weights và dữ liệu ngoài phân phối (ảnh) |
 | [23] | Kumar và cộng sự — *Verified Uncertainty Calibration*. https://arxiv.org/abs/1909.10155 | ECE đánh giá thấp lỗi calibration |
-| [24] | Số tự đo ngày 29/12/2026, `d3-mini` revision `df99bf4`, vLLM 0.35.0, một RTX 3090 24 GB | Mọi số ở [§2.11](#211-một-lần-làm-thật-guardrail-cho-bot-bán-hàng-tiếng-việt) và các chỗ ghi [24]. Câu trong miền do AI viết, không có hội thoại khách thật; bộ câu chưa công bố nên người đọc chưa chạy lại được. Calibration và bootstrap tính bằng [`scripts/calibration.py`](scripts/calibration.py) |
+| [24] | Số tự đo ngày 29/12/2026, `d3-mini` revision `df99bf4`, vLLM 0.35.0, một RTX 3090 24 GB | [§2.11](#211-ví-dụ-guardrail-tiếng-việt) và các chỗ ghi [24]. Bộ câu trong miền chưa công bố nên chưa chạy lại được. Calibration và bootstrap tính bằng [`scripts/calibration.py`](scripts/calibration.py) |
 | [25] | `d3-mini` — model card. https://huggingface.co/vllm-sr/d3-mini | Kích thước, base, giấy phép |
-| [26] | *vi-injection-bench*, revision `649cc9f`. https://huggingface.co/datasets/Tiendat88/vi-injection-bench | Tập gold và bình luận mạng thật dùng làm bộ ngoài miền. Train 2 có dùng phần câu viết riêng của cùng tác giả, nên điểm trên gold có thể cao hơn thực tế |
+| [26] | *vi-injection-bench*, revision `649cc9f`. https://huggingface.co/datasets/Tiendat88/vi-injection-bench | Tập đánh giá ngoài miền. Bản B có dùng phần câu viết riêng của cùng tác giả, nên điểm trên gold có thể cao hơn thực tế |
 | [27] | vLLM Semantic Router — `ft_trainer.py`. https://github.com/vllm-project/semantic-router/blob/main/tools/recipe-lab/recipe_lab/rsi/d3/ft_trainer.py | Script train LoRA cho họ `d3`, cách chia validation |
